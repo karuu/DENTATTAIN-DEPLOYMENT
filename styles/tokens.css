@@ -1,0 +1,378 @@
+/* ============================================================
+   DESIGN TOKENS · DentAttain v5 · Ngiti Dental Clinic
+   Liquid Glass design language, two appearances:
+     · Graphite (dark, default)  :root             smoked glass over deep graphite light
+     · Frost    (light)          html[data-theme="light"]   frosted white over soft daylight
+   The active appearance is set on <html data-theme> by src/ui/theme-boot.js (before first paint)
+   and src/ui/theme.js (toggle + persistence). Every component, chart and inline style reads these
+   variables, so switching appearance is a pure CSS swap and nothing re-renders.
+
+   Token groups
+     motion     springs (CSS linear() with cubic-bezier fallback) and durations
+     space      4-pt spacing scale, radii, type scale
+     surface    background, ambient light, glass materials (thin → chrome), specular rim/sheen, depth
+     ink        text, iOS system colours, semantic status tints, charts
+   ============================================================ */
+:root {
+  color-scheme: dark;
+
+  /* ---------- Motion ---------- */
+  /* Fallback curves; replaced by true springs below where linear() is supported. */
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);            /* critically damped settle: surfaces, sheets */
+  --spring-bounce: cubic-bezier(0.34, 1.4, 0.64, 1);   /* light overshoot: thumbs, toggles, release */
+  --transition-ios: var(--spring);
+  --transition-bounce: var(--spring-bounce);
+  --transition-snap: cubic-bezier(0.2, 0, 0, 1);       /* fast press-in */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-press: 120ms;
+  --dur-fast: 180ms;
+  --dur: 280ms;
+  --dur-modal: 340ms;
+  --dur-page: 380ms;
+  --dur-slow: 520ms;
+  --press-scale: 0.965;
+
+  /* ---------- Space (4-pt grid) ---------- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-7: 28px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+  --chrome-gap: 12px;               /* distance of floating chrome (header, sidebar, footer) from the window edge */
+  --header-h: 60px;
+  --chrome-top: calc(var(--header-h) + var(--chrome-gap) * 2);
+  --control-h: 38px;
+  --control-h-sm: 32px;
+  --control-h-xs: 28px;
+
+  /* ---------- Shape ---------- */
+  --r-xl: 26px;   /* chrome: header, sidebar, sheets */
+  --r-lg: 20px;   /* cards, modals */
+  --r: 14px;      /* nested panels, wells, tiles */
+  --r-sm: 10px;   /* inputs (sm), small tiles */
+  --r-xs: 7px;
+  --r-pill: 999px;
+
+  /* ---------- Type ---------- */
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'SF Mono', ui-monospace, 'JetBrains Mono', SFMono-Regular, Consolas, monospace;
+  --fs-xs: 11.5px; --fs-sm: 13px; --fs-base: 14.5px; --fs-md: 16.5px; --fs-lg: 20px; --fs-xl: 28px; --fs-hero: 40px;
+
+  /* ---------- Backgrounds: Graphite ---------- */
+  --bg-primary: #0A0B0E;
+  --bg-secondary: #17191E;   /* opaque surface (fallback when glass is unavailable) */
+  --bg-tertiary: #24272E;
+  --bg-sunken: #0E1014;
+  --bg-overlay: rgba(26, 28, 34, 0.72);
+
+  /* Ambient light the glass refracts (fixed layer behind everything, see base.css) */
+  --ambient-base: linear-gradient(180deg, #0E1015 0%, #090A0D 100%);
+  --ambient-1: rgba(58, 120, 255, 0.30);   /* cool sapphire key light, top left */
+  --ambient-2: rgba(126, 110, 255, 0.18);  /* violet fill, top right */
+  --ambient-3: rgba(233, 196, 150, 0.12);  /* warm champagne bounce, bottom right */
+  --ambient-4: rgba(52, 178, 204, 0.13);   /* teal rim, bottom left */
+  --grain-opacity: 0.05;
+
+  /* ---------- Glass materials (translucency increases thin → thick) ---------- */
+  --mat-ultrathin: rgba(40, 43, 50, 0.26);
+  --mat-thin: rgba(36, 39, 46, 0.40);
+  --mat-regular: rgba(30, 32, 39, 0.54);
+  --mat-thick: rgba(26, 28, 34, 0.74);
+  --mat-chrome: rgba(24, 26, 32, 0.58);
+  --blur-thin: 14px;
+  --blur: 26px;
+  --blur-thick: 40px;
+  --glass-blur: var(--blur);
+  --glass-saturate: 180%;
+  --bg-glass: var(--mat-regular);
+  --bg-glass-strong: var(--mat-chrome);
+
+  /* Specular: a light source above-left. The rim is a 1px gradient stroke (mask-composited),
+     the sheen a soft top highlight inside the pane, the hover light follows the pointer. */
+  --spec-rim: linear-gradient(162deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.11) 20%, rgba(255,255,255,.025) 46%, rgba(255,255,255,.03) 70%, rgba(255,255,255,.16) 100%);
+  --spec-rim-strong: linear-gradient(162deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.16) 22%, rgba(255,255,255,.04) 50%, rgba(255,255,255,.05) 72%, rgba(255,255,255,.24) 100%);
+  --spec-sheen: linear-gradient(180deg, rgba(255,255,255,.065) 0%, rgba(255,255,255,0) 38%);
+  --spec-light: rgba(255, 255, 255, 0.075);   /* pointer-following hover light */
+  --spec-inset: inset 0 1px 0 rgba(255,255,255,.09), inset 0 -1px 0 rgba(0,0,0,.18);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --glass-highlight: rgba(255, 255, 255, 0.09);
+
+  /* Depth: kept soft; layering and the rim carry most of the separation */
+  --depth-1: 0 1px 1px rgba(0,0,0,.22), 0 10px 28px -14px rgba(0,0,0,.6);
+  --depth-2: 0 2px 4px rgba(0,0,0,.26), 0 22px 46px -18px rgba(0,0,0,.7);
+  --depth-3: 0 0 0 .5px rgba(0,0,0,.5), 0 40px 90px -24px rgba(0,0,0,.8);
+  --shadow-card: var(--spec-inset), var(--depth-1);
+  --shadow-raised: var(--spec-inset), var(--depth-2);
+  --shadow-pop: var(--depth-3);
+
+  /* ---------- Controls ---------- */
+  --ctl-fill: rgba(255, 255, 255, 0.07);
+  --ctl-fill-hover: rgba(255, 255, 255, 0.12);
+  --ctl-border: rgba(255, 255, 255, 0.09);
+  --ctl-sheen: linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 60%);
+  --ctl-inset: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -1px 0 rgba(0,0,0,.14);
+  --field: rgba(118, 118, 128, 0.16);
+  --field-hover: rgba(118, 118, 128, 0.22);
+  --field-focus: rgba(118, 118, 128, 0.12);
+  --field-border: rgba(255, 255, 255, 0.08);
+  --field-inset: inset 0 1px 2px rgba(0,0,0,.22);
+  --lens-fill: rgba(255, 255, 255, 0.11);
+  --lens-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 .5px rgba(255,255,255,.1), 0 4px 14px -6px rgba(0,0,0,.6);
+  --focus-ring: 0 0 0 4px rgba(var(--accent-rgb), 0.26);
+  /* Inner panes: tiles nested inside a glass card. Translucent with a bevel, no second blur layer. */
+  --pane-fill: rgba(255, 255, 255, 0.035);
+  --pane-fill-hover: rgba(255, 255, 255, 0.06);
+  --pane-border: rgba(255, 255, 255, 0.07);
+  --pane-inset: inset 0 1px 0 rgba(255,255,255,.055);
+
+  /* ---------- Typography ---------- */
+  --text-main: #F2F3F5;
+  --text-secondary: #D0D3D9;
+  --text-muted: #9DA1AB;
+  --text-faint: #80848E;
+  --disabled-ink: #4C4F57;
+  --star-off: #3A3C42;
+
+  /* ---------- iOS system colours (dark variants) ---------- */
+  --ios-blue: #0A84FF;
+  --ios-green: #30D158;
+  --ios-red: #FF453A;
+  --ios-orange: #FF9F0A;
+  --ios-indigo: #7D7AFF;
+  --ios-teal: #64D2FF;
+
+  --accent-rgb: 10, 132, 255;
+  --red-rgb: 255, 69, 58;
+  --champagne-rgb: 233, 207, 155;
+  --slate-rgb: 157, 161, 171;
+
+  /* ---------- Brand: Ngiti Warm Champagne (used sparingly: mark, signature, hero emphasis) ---------- */
+  --accent-champagne: #E9CF9B;
+  --accent-champagne-deep: #C8A96A;
+  --champagne-fill: #E9CF9B;
+  --champagne-fill-deep: #C8A96A;
+  --on-accent: #1D1606;
+
+  --accent-primary: var(--ios-blue);
+  --accent-sky-soft: #3D9BFF;
+  --accent-emerald: var(--ios-green);
+  --accent-amber: var(--ios-orange);
+  --accent-rose: var(--ios-red);
+  --accent-periwinkle: var(--ios-indigo);
+  --accent-border: rgba(255, 255, 255, 0.08);
+  --on-primary: #FFFFFF;
+
+  /* ---------- Neutral fills ---------- */
+  --fill-1: rgba(255, 255, 255, 0.035);
+  --fill-2: rgba(255, 255, 255, 0.07);
+  --fill-3: rgba(255, 255, 255, 0.11);
+  --inset: rgba(118, 118, 128, 0.14);
+  --scrim: rgba(4, 5, 8, 0.46);
+  --shadow-ink: rgba(0, 0, 0, 0.5);
+
+  /* ---------- Charts ---------- */
+  --chart-blue: #0A84FF;
+  --chart-indigo: #7D7AFF;
+  --chart-red: #FF453A;
+  --chart-amber: #FF9F0A;
+  --chart-green: #30D158;
+  --chart-champagne: #E9CF9B;
+  --chart-grid: rgba(255, 255, 255, 0.07);
+  --chart-axis: rgba(255, 255, 255, 0.2);
+  --chart-label: var(--text-muted);
+  --chart-diag: rgba(157, 161, 171, 0.4);
+  --chart-point: var(--bg-secondary);
+  --chart-track: rgba(255, 255, 255, 0.08);
+
+  /* ---------- Semantic aliases used throughout components and inline styles ---------- */
+  --bg: var(--bg-primary);
+  --bg-2: var(--bg-secondary);
+  --bg-3: var(--bg-tertiary);
+  --glass: var(--mat-thin);
+  --glass-2: var(--bg-tertiary);
+  --glass-hi: var(--fill-1);
+  --glass-hover: var(--fill-2);
+  --line: rgba(255, 255, 255, 0.075);
+  --line-2: rgba(255, 255, 255, 0.13);
+
+  --ink: var(--text-main);
+  --ink-2: var(--text-secondary);
+  --muted: var(--text-muted);
+  --faint: var(--text-faint);
+
+  --primary: var(--accent-primary);
+  --primary-2: var(--accent-primary);
+  --primary-dk: #0071E3;
+  --cyan: var(--ios-teal);
+  --violet: var(--ios-indigo);
+  --primary-soft: rgba(var(--accent-rgb), 0.16);
+
+  --hi: var(--ios-red);
+  --hi-bg: rgba(255, 69, 58, 0.13);
+  --hi-bd: rgba(255, 69, 58, 0.34);
+  --hi-fg: var(--ios-red);
+  --hi-ink: #FFA49E;
+  --hi-glow: none;
+  --md: var(--ios-orange);
+  --md-bg: rgba(255, 159, 10, 0.13);
+  --md-bd: rgba(255, 159, 10, 0.34);
+  --md-fg: var(--ios-orange);
+  --md-ink: #FFD08A;
+  --lo: var(--ios-green);
+  --lo-bg: rgba(48, 209, 88, 0.13);
+  --lo-bd: rgba(48, 209, 88, 0.34);
+  --lo-fg: var(--ios-green);
+  --lo-ink: #8CE9A6;
+  --info-bg: rgba(10, 132, 255, 0.13);
+  --info-fg: #8EC3FF;
+  --info-bd: rgba(10, 132, 255, 0.34);
+  --info-ink: #CFE4FF;
+  --violet-bg: rgba(125, 122, 255, 0.15);
+  --violet-bd: rgba(125, 122, 255, 0.36);
+  --violet-ink: #C4C3FF;
+  --gray-bg: rgba(157, 161, 171, 0.11);
+  --gray-fg: #C7C9CF;
+  --gray-bd: rgba(157, 161, 171, 0.24);
+
+  --ease: var(--spring);
+  --card-sh: var(--shadow-card);
+  --glow: 0 0 0 1px rgba(var(--accent-rgb), 0.5);
+}
+
+/* True spring curves (damping 0.82 and 0.66), sampled from x(t) = 1 − e^(−ζωt)(cos ω_d t + ζω/ω_d · sin ω_d t) */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.0209 2.8%, 0.0741 5.6%, 0.1478 8.3%, 0.2331 11.1%, 0.3231 13.9%, 0.4128 16.7%, 0.4988 19.4%, 0.5788 22.2%, 0.6515 25%, 0.7162 27.8%, 0.7727 30.6%, 0.8212 33.3%, 0.8623 36.1%, 0.8965 38.9%, 0.9245 41.7%, 0.9472 44.4%, 0.9651 47.2%, 0.979 50%, 0.9896 52.8%, 0.9975 55.6%, 1.0031 58.3%, 1.0069 61.1%, 1.0093 63.9%, 1.0106 66.7%, 1.0111 69.4%, 1.011 72.2%, 1.0105 75%, 1.0097 77.8%, 1.0088 80.6%, 1.0078 83.3%, 1.0068 86.1%, 1.0059 88.9%, 1.0049 91.7%, 1.0041 94.4%, 1.0034 97.2%, 1);
+    --spring-bounce: linear(0, 0.0321 2.8%, 0.1134 5.6%, 0.2242 8.3%, 0.3489 11.1%, 0.4758 13.9%, 0.5965 16.7%, 0.7056 19.4%, 0.8 22.2%, 0.8782 25%, 0.9404 27.8%, 0.9876 30.6%, 1.0215 33.3%, 1.0439 36.1%, 1.0569 38.9%, 1.0626 41.7%, 1.0628 44.4%, 1.0591 47.2%, 1.053 50%, 1.0454 52.8%, 1.0374 55.6%, 1.0295 58.3%, 1.0221 61.1%, 1.0157 63.9%, 1.0102 66.7%, 1.0057 69.4%, 1.0022 72.2%, 0.9997 75%, 0.9979 77.8%, 0.9968 80.6%, 0.9962 83.3%, 0.996 86.1%, 0.9961 88.9%, 0.9964 91.7%, 0.9969 94.4%, 0.9974 97.2%, 1);
+  }
+}
+
+/* ============================================================
+   FROST (light)
+   Frosted white panes over soft daylight. Status colours use the iOS "increased contrast"
+   variants so text on tinted pills stays >= 4.5:1.
+   ============================================================ */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-primary: #EDF0F5;
+  --bg-secondary: #FFFFFF;
+  --bg-tertiary: #E3E7EE;
+  --bg-sunken: #E6E9EF;
+  --bg-overlay: rgba(252, 252, 254, 0.78);
+
+  --ambient-base: linear-gradient(180deg, #F3F5F9 0%, #E8ECF3 100%);
+  --ambient-1: rgba(0, 122, 255, 0.20);
+  --ambient-2: rgba(150, 122, 255, 0.19);
+  --ambient-3: rgba(255, 188, 128, 0.30);
+  --ambient-4: rgba(56, 196, 210, 0.17);
+  --grain-opacity: 0.035;
+
+  --mat-ultrathin: rgba(255, 255, 255, 0.30);
+  --mat-thin: rgba(255, 255, 255, 0.44);
+  --mat-regular: rgba(255, 255, 255, 0.58);
+  --mat-thick: rgba(250, 251, 253, 0.82);
+  --mat-chrome: rgba(250, 251, 253, 0.64);
+
+  --spec-rim: linear-gradient(162deg, rgba(255,255,255,1) 0%, rgba(255,255,255,.6) 22%, rgba(255,255,255,.18) 50%, rgba(255,255,255,.3) 76%, rgba(255,255,255,.85) 100%);
+  --spec-rim-strong: linear-gradient(162deg, #fff 0%, rgba(255,255,255,.75) 24%, rgba(255,255,255,.25) 52%, rgba(255,255,255,.4) 76%, #fff 100%);
+  --spec-sheen: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 40%);
+  --spec-light: rgba(255, 255, 255, 0.55);
+  --spec-inset: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(20,30,60,.03);
+  --glass-border: rgba(30, 40, 70, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+
+  --depth-1: 0 1px 1px rgba(25,35,70,.04), 0 12px 32px -16px rgba(25,35,70,.20);
+  --depth-2: 0 2px 4px rgba(25,35,70,.05), 0 24px 48px -20px rgba(25,35,70,.28);
+  --depth-3: 0 0 0 .5px rgba(25,35,70,.08), 0 40px 90px -26px rgba(25,35,70,.38);
+
+  --ctl-fill: rgba(255, 255, 255, 0.62);
+  --ctl-fill-hover: rgba(255, 255, 255, 0.88);
+  --ctl-border: rgba(30, 40, 70, 0.11);
+  --ctl-sheen: linear-gradient(180deg, rgba(255,255,255,.7) 0%, rgba(255,255,255,0) 60%);
+  --ctl-inset: inset 0 1px 0 rgba(255,255,255,.95), 0 1px 2px rgba(25,35,70,.06);
+  --field: rgba(255, 255, 255, 0.55);
+  --field-hover: rgba(255, 255, 255, 0.75);
+  --field-focus: rgba(255, 255, 255, 0.92);
+  --field-border: rgba(30, 40, 70, 0.12);
+  --field-inset: inset 0 1px 2px rgba(25,35,70,.06);
+  --lens-fill: rgba(255, 255, 255, 0.92);
+  --lens-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(25,35,70,.08), 0 3px 10px -3px rgba(25,35,70,.2);
+  --focus-ring: 0 0 0 4px rgba(var(--accent-rgb), 0.2);
+  --pane-fill: rgba(255, 255, 255, 0.42);
+  --pane-fill-hover: rgba(255, 255, 255, 0.7);
+  --pane-border: rgba(30, 40, 70, 0.085);
+  --pane-inset: inset 0 1px 0 rgba(255,255,255,.85);
+
+  --text-main: #1B1D22;
+  --text-secondary: #3A3D45;
+  --text-muted: #62666F;
+  --text-faint: #6E727B;
+  --disabled-ink: #AEB1B8;
+  --star-off: #D1D4DA;
+
+  --ios-blue: #007AFF;
+  --ios-green: #1E7B34;
+  --ios-red: #D70015;
+  --ios-orange: #B25000;
+  --ios-indigo: #5856D6;
+  --ios-teal: #0071A4;
+
+  --accent-rgb: 0, 122, 255;
+  --red-rgb: 215, 0, 21;
+  --slate-rgb: 98, 102, 111;
+
+  --accent-champagne: #94702C;
+  --accent-champagne-deep: #7A5B20;
+  --on-accent: #1D1606;
+
+  --accent-sky-soft: #2B8FFF;
+  --accent-border: rgba(30, 40, 70, 0.1);
+
+  --fill-1: rgba(30, 40, 70, 0.03);
+  --fill-2: rgba(30, 40, 70, 0.065);
+  --fill-3: rgba(30, 40, 70, 0.1);
+  --inset: rgba(118, 118, 128, 0.1);
+  --scrim: rgba(40, 48, 70, 0.22);
+  --shadow-ink: rgba(20, 30, 60, 0.16);
+
+  --chart-blue: #007AFF;
+  --chart-indigo: #5856D6;
+  --chart-red: #E0281D;
+  --chart-amber: #C96E00;
+  --chart-green: #1F9D45;
+  --chart-champagne: #B08A4E;
+  --chart-grid: rgba(30, 40, 70, 0.09);
+  --chart-axis: rgba(30, 40, 70, 0.28);
+  --chart-diag: rgba(98, 102, 111, 0.45);
+  --chart-track: rgba(30, 40, 70, 0.09);
+
+  --line: rgba(30, 40, 70, 0.09);
+  --line-2: rgba(30, 40, 70, 0.16);
+
+  --primary-dk: #0062CC;
+  --primary-soft: rgba(var(--accent-rgb), 0.11);
+
+  --hi-bg: rgba(215, 0, 21, 0.075);
+  --hi-bd: rgba(215, 0, 21, 0.26);
+  --hi-ink: #8E0E16;
+  --md-bg: rgba(178, 80, 0, 0.085);
+  --md-bd: rgba(178, 80, 0, 0.28);
+  --md-ink: #7A3700;
+  --lo-bg: rgba(30, 123, 52, 0.085);
+  --lo-bd: rgba(30, 123, 52, 0.28);
+  --lo-ink: #145225;
+  --info-bg: rgba(0, 122, 255, 0.085);
+  --info-fg: #0058B8;
+  --info-bd: rgba(0, 122, 255, 0.26);
+  --info-ink: #003F85;
+  --violet-bg: rgba(88, 86, 214, 0.085);
+  --violet-bd: rgba(88, 86, 214, 0.28);
+  --violet-ink: #3634A3;
+  --gray-bg: rgba(98, 102, 111, 0.085);
+  --gray-fg: #45484F;
+  --gray-bd: rgba(98, 102, 111, 0.22);
+}
+
+/* Small screens: lighter blur keeps scrolling smooth on phones */
+@media (max-width: 640px) {
+  :root { --blur: 20px; --blur-thick: 28px; --chrome-gap: 8px; --header-h: 56px; }
+}

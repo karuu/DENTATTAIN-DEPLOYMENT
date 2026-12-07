@@ -1,0 +1,102 @@
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1180px){
+  .g-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g-footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rq-card{grid-template-columns:minmax(0,1fr)}
+  .bk-layout{grid-template-columns:minmax(0,1fr)}
+  .bk-hud{position:static}
+  .qa{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .auth{gap:var(--sp-8);padding:var(--sp-10) var(--sp-8) 56px}
+}
+@media (max-width:960px){
+  .g-2,.g-3,.dash-row,.split-a,.split-b,.split-c{grid-template-columns:1fr}
+  .auth{grid-template-columns:1fr;padding:var(--sp-6) var(--sp-4) var(--sp-10)}
+  .auth-hero{order:2}
+  .auth-card{justify-self:stretch;max-width:none}
+  .menu-toggle{display:inline-flex}
+  /* Sidebar becomes a floating glass sheet that slides in from the left */
+  .sidebar{position:fixed;left:var(--chrome-gap);top:var(--chrome-top);bottom:var(--chrome-gap);height:auto;margin:0;width:min(280px,calc(100vw - var(--chrome-gap) * 2));z-index:60;
+    background-color:var(--mat-thick);box-shadow:var(--spec-inset),var(--depth-3);
+    -webkit-backdrop-filter:blur(var(--blur-thick)) saturate(var(--glass-saturate));backdrop-filter:blur(var(--blur-thick)) saturate(var(--glass-saturate));
+    transform:translateX(calc(-100% - var(--chrome-gap) - 8px));visibility:hidden;
+    transition:transform var(--dur-slow) var(--spring),visibility 0s linear var(--dur-slow)}
+  .sidebar.open{transform:none;visibility:visible;transition:transform var(--dur-slow) var(--spring),visibility 0s}
+  .h-context,.h-divider{display:none}
+  .page{padding:var(--sp-5) var(--sp-4) var(--sp-8)}
+  .g-footer{padding:var(--sp-7) var(--sp-5) var(--sp-4)}
+}
+@media (max-width:640px){
+  .g-4,.qa{grid-template-columns:1fr}
+  .g-header{padding:0 6px 0 10px;gap:6px;border-radius:20px}
+  .brand-name span{display:none}
+  .user-chip .who{display:none}
+  .user-chip{padding-left:6px;margin-left:0;gap:6px}
+  .g-footer{padding:var(--sp-6) var(--sp-4) var(--sp-4);border-radius:20px}
+  .g-footer .cols{grid-template-columns:1fr;gap:var(--sp-5)}
+  .factor{grid-template-columns:minmax(0,1fr) 90px 44px}
+  .demo-accts,.tele-strip{grid-template-columns:1fr}
+  .hide-sm{display:none}
+  .rq-card{padding:var(--sp-4);gap:var(--sp-4)}.rq-card .mono{word-break:break-all}
+  .card{padding:var(--sp-4)}
+  .card.flush{padding:0}
+  .card.flush .card-head,.stage-head{padding:14px var(--sp-4)}
+  .auth-card{padding:var(--sp-5)}
+  .kv{grid-template-columns:1fr}
+  .acards{grid-template-columns:1fr;padding:var(--sp-3)}
+  .next-visit{grid-template-columns:1fr}
+  .feat-row{grid-template-columns:110px minmax(0,1fr) 40px}
+  .auth-hero h2{font-size:30px}
+  h1{font-size:24px}
+  .hud .val{font-size:28px}
+  .page{padding:var(--sp-4) var(--sp-3) var(--sp-8);gap:var(--sp-4)}
+  .modal{padding:var(--sp-5);width:calc(100vw - 16px);max-height:calc(100vh - 16px);border-radius:22px}
+  .drawer{top:auto;left:var(--chrome-gap);right:var(--chrome-gap);bottom:var(--chrome-gap);width:auto;max-height:calc(100vh - var(--chrome-gap) * 2 - 24px);border-radius:24px}
+  @keyframes sheet-in{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+  @keyframes sheet-out{to{opacity:0;transform:translateY(32px)}}
+  .toasts{left:var(--sp-3);right:var(--sp-3);bottom:var(--sp-3);align-items:stretch}
+  .toast{max-width:none}
+  .btn,.icon-btn,.chip,.seg button,.lane{min-height:36px}
+  .cal button{height:44px;border-radius:10px}
+  .cal .blank{height:44px}
+}
+/* Narrow phones: the header keeps brand, theme, alerts and sign-out; the avatar steps aside */
+@media (max-width:420px){
+  .user-chip .avatar{display:none}
+  .user-chip{border-left:0;padding-left:0}
+  .g-header{gap:4px}
+  .brand{gap:8px}
+}
+/* Coarse pointers get comfortable tap targets */
+@media (pointer:coarse){
+  .btn.xs{height:32px}
+  .icon-btn,.theme-toggle{width:40px;height:40px}
+}
+/* ============================================================
+   MATERIAL FALLBACKS (kept last so they override every surface rule)
+   Translucent tints only work with the blur behind them. Without it, surfaces turn opaque so text
+   never sits on raw ambient colour. The specular rim, sheen, lens and springs stay, so the
+   interface keeps its depth and motion.
+   ============================================================ */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .ios-glass-card,.card,.qa a,.tele-strip div,.g-header,.sidebar,.g-footer,.ios-glass-bar{background-color:var(--bg-secondary)!important}
+  .modal,.drawer,.toast,.tip,.ios-glass-overlay{background-color:var(--bg-secondary)!important}
+  body::after{display:none}
+}
+/* OS "Reduce transparency" (macOS/iOS accessibility, Windows "Transparency effects" off) */
+@media (prefers-reduced-transparency:reduce){
+  .ios-glass-card,.card,.g-header,.sidebar,.g-footer,.modal,.drawer,.toast,.tip,.qa a,.tele-strip div,.auth-hero .feat .ic,.ios-glass-bar,.ios-glass-overlay,.scrim,body::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .ios-glass-card,.card,.g-header,.sidebar,.g-footer,.qa a,.tele-strip div,.ios-glass-bar{background-color:var(--bg-secondary)!important}
+  .modal,.drawer,.toast,.tip,.ios-glass-overlay{background-color:var(--bg-secondary)!important}
+  .g-footer{background-color:var(--bg-sunken)!important}
+  .scrim{background:rgba(0,0,0,.55)}
+  html[data-theme="light"] .scrim{background:rgba(40,48,70,.4)}
+  body::after{display:none}
+}
+@media print{
+  .g-header,.sidebar,.g-footer,.toasts,.scrim,.drawer-foot,body::before,body::after,html::after{display:none}
+  html,body{background:#fff;color:#111}
+  .card,.modal{box-shadow:none;border:1px solid #ccc;background:#fff;color:#111;position:static;transform:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .card::before,.card::after,.modal::before{display:none}
+}

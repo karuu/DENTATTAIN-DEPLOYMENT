@@ -1,0 +1,98 @@
+/* ============================================================
+   GLOBAL HEADER · a floating chrome bar
+   ============================================================ */
+.g-header{position:sticky;top:var(--chrome-gap);z-index:40;height:var(--header-h);margin:var(--chrome-gap) var(--chrome-gap) 0;
+  display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-3) 0 var(--sp-4);border-radius:var(--r-xl);
+  background-color:var(--mat-chrome);background-image:var(--spec-sheen);border:1px solid var(--glass-border);box-shadow:var(--spec-inset),var(--depth-1);
+  -webkit-backdrop-filter:blur(var(--blur-thick)) saturate(var(--glass-saturate));backdrop-filter:blur(var(--blur-thick)) saturate(var(--glass-saturate))}
+.brand{display:flex;align-items:center;gap:var(--sp-3);color:var(--ink);text-decoration:none;border-radius:var(--r)}
+.brand:hover{color:var(--ink)}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,var(--champagne-fill),var(--champagne-fill-deep));color:var(--on-accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.12),0 6px 16px -6px rgba(var(--champagne-rgb),.55);transition:transform var(--dur-slow) var(--spring-bounce)}
+.brand:hover .brand-mark{transform:rotate(-6deg) scale(1.04)}
+.brand-name{display:flex;flex-direction:column;line-height:1.15}
+.brand-name b{font-size:16.5px;font-weight:650;letter-spacing:-.02em;color:var(--text-main)}
+.brand-name span{font-size:11.5px;color:var(--muted)}
+.h-divider{width:1px;height:26px;background:var(--line-2)}
+.h-context{font-size:var(--fs-sm);color:var(--muted)}
+.h-context b{color:var(--ink);font-weight:600}
+.icon-btn{position:relative;width:var(--control-h);height:var(--control-h);border-radius:var(--r-pill);border:1px solid transparent;background:transparent;color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
+.icon-btn:hover{background-color:var(--ctl-fill);border-color:var(--ctl-border);color:var(--text-main);box-shadow:var(--ctl-inset)}
+.icon-btn:disabled{opacity:.35}
+.icon-btn .dot{position:absolute;top:2px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--hi);color:#FFFFFF;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 2px var(--bg-primary),inset 0 1px 0 rgba(255,255,255,.3);font-variant-numeric:tabular-nums}
+.user-chip{display:flex;align-items:center;gap:var(--sp-3);padding-left:var(--sp-3);margin-left:var(--sp-1);border-left:1px solid var(--line-2)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--bg-tertiary);color:var(--accent-champagne);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;flex-shrink:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px var(--accent-border);letter-spacing:.01em}
+.avatar.soft{background:var(--bg-3);color:var(--ink)}
+.avatar.lg{width:44px;height:44px;font-size:15px}
+.user-chip .who{display:flex;flex-direction:column;line-height:1.25;gap:2px}
+.user-chip .who b{font-size:13.5px;font-weight:600}
+.role-badge{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:1px 7px;border-radius:999px;background:var(--primary-soft);color:var(--info-fg);border:1px solid var(--info-bd);align-self:flex-start}
+.menu-toggle{display:none}
+
+/* ---------- theme toggle (sun / moon, springy icon swap) ---------- */
+.theme-toggle{position:relative;width:var(--control-h);height:var(--control-h);border-radius:999px;border:1px solid var(--ctl-border);background-color:var(--ctl-fill);background-image:var(--ctl-sheen);box-shadow:var(--ctl-inset);color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;overflow:hidden}
+.theme-toggle:hover{background-color:var(--ctl-fill-hover);color:var(--text-main)}
+.theme-toggle svg{position:absolute;transition:transform var(--dur-slow) var(--spring-bounce),opacity var(--dur) var(--spring)}
+.theme-toggle .ic-sun{color:var(--accent-champagne)}
+.theme-toggle .ic-sun{opacity:0;transform:rotate(-90deg) scale(.4)}
+.theme-toggle .ic-moon{opacity:1;transform:none}
+html[data-theme="light"] .theme-toggle .ic-sun{opacity:1;transform:none}
+html[data-theme="light"] .theme-toggle .ic-moon{opacity:0;transform:rotate(90deg) scale(.4)}
+/* Brief cross-fade of every colour while switching appearance (added/removed by ThemeManager) */
+html.theme-switching *,html.theme-switching *::before,html.theme-switching *::after{transition:background-color var(--dur) var(--spring),border-color var(--dur) var(--spring),color var(--dur) var(--spring),fill var(--dur) var(--spring),stroke var(--dur) var(--spring),box-shadow var(--dur) var(--spring)!important}
+
+/* ============================================================
+   SHELL · floating sidebar + content
+   ============================================================ */
+.shell{flex:1 0 auto;display:flex;min-height:calc(100vh - var(--chrome-top))}
+.sidebar{width:244px;flex-shrink:0;padding:var(--sp-3) 10px;margin:var(--chrome-gap) 0 var(--chrome-gap) var(--chrome-gap);
+  position:sticky;top:var(--chrome-top);height:calc(100vh - var(--chrome-top) - var(--chrome-gap));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  display:flex;flex-direction:column;gap:2px;z-index:5;border-radius:var(--r-xl);
+  background-color:var(--mat-thin);background-image:var(--spec-sheen);border:1px solid var(--glass-border);box-shadow:var(--spec-inset),var(--depth-1)}
+.sidebar::-webkit-scrollbar{display:none}
+.nav-label{padding:var(--sp-3) var(--sp-3) 6px;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);position:relative;z-index:1}
+.nav-item{position:relative;z-index:1;height:38px;flex-shrink:0;display:flex;align-items:center;gap:11px;padding:0 var(--sp-3);border-radius:var(--r-pill);font-size:14px;font-weight:500;color:var(--ink-2);border:1px solid transparent;background:transparent;width:100%;text-align:left;text-decoration:none}
+.nav-item svg{flex-shrink:0;color:var(--muted);transition:color var(--dur-fast) var(--spring),transform var(--dur-slow) var(--spring-bounce)}
+.nav-item:hover{background-color:var(--fill-2);color:var(--ink)}
+.nav-item:hover svg{color:var(--ink-2)}
+.nav-item.active{color:var(--text-main);font-weight:600;background-color:var(--lens-fill);box-shadow:var(--lens-shadow)}
+.nav-item.active svg{color:var(--accent-primary)}
+/* The liquid lens (src/ui/liquid.js) slides between items, so the active item itself goes clear */
+.sidebar:has(> .lens) .nav-item.active{background-color:transparent;box-shadow:none}
+.nav-item .count{margin-left:auto;font-size:11px;font-weight:650;min-width:22px;height:20px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:var(--primary-soft);color:var(--info-fg);font-variant-numeric:tabular-nums}
+.nav-item .count.warn{background:var(--md-bg);color:var(--md)}
+.nav-item .count.hot{background:var(--hi-bg);color:var(--hi)}
+.nav-item .lock{margin-left:auto;color:var(--faint);display:inline-flex}
+.nav-item.locked{opacity:.5}
+.sidebar .side-foot{margin-top:auto;padding:var(--sp-4) 10px var(--sp-1);border-top:1px solid var(--line);font-size:12px;color:var(--faint);position:relative;z-index:1}
+.sys-ok{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--lo)}
+.sys-ok i{width:7px;height:7px;border-radius:50%;background:var(--lo);box-shadow:0 0 0 3px var(--lo-bg)}
+.main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.page{flex:1 0 auto;padding:var(--sp-6) var(--sp-7) var(--sp-12);display:flex;flex-direction:column;gap:var(--sp-5);max-width:1480px;width:100%}
+/* Page entrance: the page node is keyed by route (src/app/render.js), so this only plays on navigation */
+.page>*{animation:rise var(--dur-page) var(--spring) both}
+.page>:nth-child(2){animation-delay:30ms}.page>:nth-child(3){animation-delay:60ms}.page>:nth-child(4){animation-delay:90ms}.page>:nth-child(n+5){animation-delay:120ms}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;gap:var(--sp-3);flex-wrap:wrap;padding:var(--sp-1) 2px 0}
+.page-head .titles{flex:1 1 auto;display:flex;flex-direction:column;gap:var(--sp-1);min-width:0}
+.page-head .sub{font-size:14px;color:var(--muted)}
+
+/* ============================================================
+   GLOBAL FOOTER · a quiet glass panel
+   ============================================================ */
+.g-footer{flex-shrink:0;position:relative;margin:0 var(--chrome-gap) var(--chrome-gap);border-radius:var(--r-xl);
+  background-color:var(--mat-ultrathin);background-image:var(--spec-sheen);border:1px solid var(--glass-border);box-shadow:var(--spec-inset);
+  color:var(--muted);padding:var(--sp-8) var(--sp-8) var(--sp-5);font-size:13.5px}
+.g-footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(var(--slate-rgb),.35)}
+.g-footer a:hover{color:var(--text-main);text-decoration-color:currentColor}
+.g-footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.4fr;gap:var(--sp-7);max-width:1480px;margin:0 auto}
+.g-footer h4{color:var(--ink);font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--sp-3)}
+.g-footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-2)}
+.g-footer .fi{display:flex;gap:var(--sp-2);align-items:flex-start}
+.g-footer .fi svg{margin-top:2px;flex-shrink:0;color:var(--faint)}
+.g-footer .bottom{max-width:1480px;margin:var(--sp-6) auto 0;padding-top:var(--sp-4);border-top:1px solid var(--line);display:flex;gap:var(--sp-4);flex-wrap:wrap;justify-content:space-between;font-size:12px;color:var(--faint)}
+.g-footer .dpa{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--ctl-border);background-color:var(--ctl-fill);box-shadow:var(--ctl-inset);color:var(--ink-2);font-size:11.5px;font-weight:500}
+.g-footer .btn-ft{background:transparent;border:0;padding:0;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(var(--slate-rgb),.35);font-size:inherit;border-radius:4px}
+.g-footer .btn-ft:hover{color:var(--text-main);text-decoration-color:currentColor}
