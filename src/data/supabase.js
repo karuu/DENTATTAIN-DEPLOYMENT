@@ -1,7 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://ikmzetgkohfeywnelici.supabase.co';
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const SUPABASE_URL =
+  import.meta.env.VITE_SUPABASE_URL || 'https://ikmzetgkohfeywnelici.supabase.co';
+const SUPABASE_ANON_KEY =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  '';
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
@@ -34,8 +38,8 @@ export async function pushRemoteDB(db) {
     .upsert(
       {
         id: CLINIC_DOC_ID,
-        rev: rev,
-        payload: payload,
+        rev,
+        payload,
         updated_at: new Date().toISOString()
       },
       { onConflict: 'id' }
