@@ -93,7 +93,7 @@ async function boot() {
     requestRender();
   });
 
-  // Live waitlist-offer countdowns (24 h holds): update text in place; re-render when an offer lapses.
+
   setInterval(() => {
     try {
       let lapsed = false;
