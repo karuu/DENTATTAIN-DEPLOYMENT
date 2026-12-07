@@ -17,6 +17,7 @@ import { Database, SCHEMA_VERSION, enforceReferences } from './models.js';
 import { createStorage, parseJSON } from './persistence.js';
 import { seed } from './seed.js';
 import { SEED_ACCOUNTS, seedAccounts } from './seed-accounts.js';
+import { isSupabaseConfigured, pullRemoteDB, pushRemoteDB } from './supabase.js';
 
 export const STORE_KEY = 'dentattain.db.v' + SCHEMA_VERSION;
 const LEGACY_KEYS = ['dentattain.db.v4', 'dentattain.db.v3'];
@@ -112,6 +113,45 @@ function freshSeed() {
   return v.db;
 }
 
+/* ---------- supabase sync ---------- */
+let syncWarned = false;
+
+function syncToSupabase(db) {
+  if (!isSupabaseConfigured || !db) return;
+  pushRemoteDB(db).catch((e) => {
+    logError('store.supabase', e);
+    if (!syncWarned) {
+      syncWarned = true;
+      issue('storage', 'Cloud sync to Supabase failed. Recent changes remain saved locally.');
+    }
+  });
+}
+
+function hydrateFromSupabase() {
+  if (!isSupabaseConfigured) return;
+  pullRemoteDB()
+    .then((remote) => {
+      if (!remote || !DB) return;
+      const v = validateDatabase(remote);
+      if (!v.ok) {
+        logWarn('store.supabase', 'Ignored invalid remote payload from Supabase', v.notes);
+        return;
+      }
+      const remoteDb = v.db;
+      if ((remoteDb.rev || 0) > (DB.rev || 0)) {
+        const before = DB;
+        DB = remoteDb;
+        persist();
+        emit('sync', { before: before });
+      } else if ((DB.rev || 0) > (remoteDb.rev || 0)) {
+        syncToSupabase(DB);
+      }
+    })
+    .catch((e) => {
+      logError('store.supabase', e);
+    });
+}
+
 /* ---------- lifecycle ---------- */
 export async function initStore() {
   storage = createStorage();
@@ -152,6 +192,7 @@ export async function initStore() {
   }
   if (source !== STORE_KEY) LEGACY_KEYS.forEach((k) => storage.remove(k));
   persist();
+  hydrateFromSupabase();
   return report;
 }
 
@@ -169,6 +210,7 @@ export function saveDB(reason) {
   if (!DB) return;
   DB.rev = (DB.rev || 0) + 1;
   persist();
+  syncToSupabase(DB);
   emit(reason || 'update');
 }
 
@@ -198,4 +240,59 @@ export function startCrossTabSync() {
     DB = v.db;
     emit('sync', { before: before });
   });
+}
+
+/**
+ * Storage adapters. The store talks to this interface only, so the browser backend can later be
+ * swapped for a server API without touching views.
+ *
+ *   get(key) -> string | null      set(key, value) -> { ok, error? }      remove(key)
+ *
+ * localStorage can be missing (privacy modes), throw on access (blocked site data) or run out of
+ * quota. In each case we degrade to memory and report it instead of crashing.
+ */
+function memoryAdapter(kind) {
+  const m = new Map();
+  return {
+    kind: kind || 'memory',
+    get: (k) => (m.has(k) ? m.get(k) : null),
+    set: (k, v) => { m.set(k, String(v)); return { ok: true }; },
+    remove: (k) => { m.delete(k); }
+  };
+}
+
+function webAdapter(store, kind) {
+  const shadow = memoryAdapter(); // keeps the latest value readable after a failed write
+  return {
+    kind: kind,
+    get(k) {
+      try { const v = store.getItem(k); return v != null ? v : shadow.get(k); } catch (e) { return shadow.get(k); }
+    },
+    set(k, v) {
+      shadow.set(k, v);
+      try { store.setItem(k, v); return { ok: true }; } catch (e) {
+        const quota = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
+        return { ok: false, error: quota ? 'quota' : 'blocked' };
+      }
+    },
+    remove(k) { shadow.remove(k); try { store.removeItem(k); } catch (e) { /* nothing to remove */ } }
+  };
+}
+
+function probe(store) {
+  try { const k = '__dentattain_probe__'; store.setItem(k, '1'); store.removeItem(k); return true; } catch (e) { return false; }
+}
+
+export function createStorage() {
+  try { if (typeof localStorage !== 'undefined' && probe(localStorage)) return webAdapter(localStorage, 'local'); } catch (e) { /* fall through */ }
+  return memoryAdapter('memory');
+}
+export function createSessionStorage() {
+  try { if (typeof sessionStorage !== 'undefined' && probe(sessionStorage)) return webAdapter(sessionStorage, 'session'); } catch (e) { /* fall through */ }
+  return memoryAdapter('memory');
+}
+
+export function parseJSON(raw) {
+  if (typeof raw !== 'string' || !raw) return null;
+  try { return JSON.parse(raw); } catch (e) { return null; }
 }
