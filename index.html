@@ -10,20 +10,11 @@
 <!-- Mirrors the header CSP sent by server.mjs (frame-ancestors can only be set by the header). Inline style
      attributes are allowed because views set per-element colours and widths; scripts are 'self' only. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="src/ui/theme-boot.js"></script>
-<link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/base.css">
-<link rel="stylesheet" href="styles/layout.css">
-<link rel="stylesheet" href="styles/components.css">
-<link rel="stylesheet" href="styles/charts.css">
-<link rel="stylesheet" href="styles/views.css">
-<link rel="stylesheet" href="styles/states.css">
-<link rel="stylesheet" href="styles/responsive.css">
-<script type="module" src="src/main.js"></script>
+<script type="module" src="/src/main.js"></script>
 </head>
 <body>
 <div class="boot-splash" aria-hidden="true">
